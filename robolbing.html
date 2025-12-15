@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Robolbing Loan System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    h1, h2, h3 {
+      margin-top: 0;
+      color: #19472c;
+    }
+    .section {
+      margin-bottom: 24px;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 16px;
+    }
+    .section:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px 20px;
+    }
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #333;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #cfcfcf;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: #19472c; color: #fff; }
+    .btn-secondary { background: #e0e0e0; color: #333; }
+    .btn-danger { background: #b92e19; color: #fff; }
+    .note {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 4px;
+    }
+    .result-card {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f9f6ec;
+      border: 1px solid #e8b13755;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 4px 0;
+      font-size: 0.95rem;
+    }
+    .result-label { font-weight: 600; }
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #b92e19;
+      color: #fff;
+      margin-left: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #fafafa;
+      font-weight: 600;
+    }
+    td.amount { text-align: right; }
+    .footer-note {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: #777;
+      text-align: center;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #efce8e;
+      font-size: 0.75rem;
+    }
+    @media (max-width: 600px) {
+      .result-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Robolbing Loan System</h1>
+    <p class="note">
+      20% per month <strong>tung-tung patong</strong> (compounded). Saves locally + sends to Google Sheet.
+    </p>
+
+    <!-- PROFILE + FORM -->
+    <div class="section">
+      <h2>Profile Information</h2>
+      <form id="loanForm">
+        <div class="grid">
+          <div>
+            <label for="borrowerName">Full Name</label>
+            <input type="text" id="borrowerName" placeholder="Juan Dela Cruz" />
+          </div>
+          <div>
+            <label for="borrowerContact">Contact Number</label>
+            <input type="text" id="borrowerContact" placeholder="09xxxxxxxxx" />
+          </div>
+          <div>
+            <label for="borrowerId">Borrower / Loan ID</label>
+            <input type="text" id="borrowerId" placeholder="RB-2025-001" />
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 10px;">
+          <div>
+            <label for="borrowerAddress">Address</label>
+            <textarea id="borrowerAddress" placeholder="Purok, Barangay, Municipality, Province"></textarea>
+          </div>
+          <div>
+            <label for="notes">Notes / Collateral</label>
+            <textarea id="notes" placeholder="Example: cellphone as collateral, due date, etc."></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Loan & Interest Details</h2>
+          <div class="grid">
+            <div>
+              <label for="principal">Principal Amount (₱)</label>
+              <input type="number" id="principal" placeholder="3000" min="0" step="0.01" required />
+              <div class="note">Original utang.</div>
+            </div>
+            <div>
+              <label for="monthsUnpaid">Months Unpaid</label>
+              <input type="number" id="monthsUnpaid" placeholder="7" min="0" step="1" required />
+              <div class="note">Ex: June–Dec = 7 months.</div>
+            </div>
+            <div>
+              <label for="rate">Monthly Interest Rate</label>
+              <input type="number" id="rate" value="20" min="0" max="100" step="0.01" />
+              <div class="note">Default: 20% tung-tung patong.</div>
+            </div>
+            <div>
+              <label for="loanDate">Loan Date</label>
+              <input type="date" id="loanDate" />
+              <div class="note">Petsa sa pag-release.</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary">Compute Balance</button>
+            <button type="button" class="btn-secondary" id="resetBtn">Reset Form</button>
+            <button type="button" class="btn-primary" id="saveMemberBtn" disabled>Save Record</button>
+          </div>
+          <p class="note">
+            1) Fill details → 2) Compute → 3) Save Record.
+          </p>
+        </div>
+      </form>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="section">
+      <h2>Computation Result <span class="badge">Tung-tung Patong</span></h2>
+      <div id="resultSummary" class="result-card" style="display:none;"></div>
+      <div id="resultTableWrapper" style="display:none;">
+        <h3>Month-by-Month Breakdown</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Starting Balance (₱)</th>
+              <th>Interest (₱)</th>
+              <th>Ending Balance (₱)</th>
+            </tr>
+          </thead>
+          <tbody id="resultTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MEMBER LIST -->
+    <div class="section">
+      <h2>Member List <span class="pill">Local only</span></h2>
+      <p class="note">
+        Local list uses <strong>localStorage</strong>. Clearing browser data removes it here,
+        but rows already sent to Google Sheet will stay there.
+      </p>
+      <div class="actions">
+        <button type="button" class="btn-secondary" id="clearAllBtn">Clear All Members (local only)</button>
+      </div>
+      <table id="memberTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Loan ID</th>
+            <th>Principal (₱)</th>
+            <th>Months</th>
+            <th>Total Payable (₱)</th>
+            <th>Loan Date</th>
+            <th>Last Updated</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="memberTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-note">
+      Robolbing • Local calculator + Google Sheets backup.
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "robolbingMembersV1";
+    const SHEET_WEB_APP_URL =
+      "https://script.google.com/macros/s/AKfycbwwKhQ1Y_zfUc-aEDPCBQ1hlaIbFvz8ClPiB-6iVL3EHUf4Wzsl8CGIm1cLlA9FdpzT/exec";
+
+    function formatPHP(amount) {
+      if (isNaN(amount)) return "₱0.00";
+      return amount.toLocaleString("en-PH", {
+        style: "currency",
+        currency: "PHP",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatDateDisplay(isoDateStr) {
+      if (!isoDateStr) return "";
+      const date = new Date(isoDateStr);
+      if (isNaN(date.getTime())) return isoDateStr;
+      return date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function loadMembers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        return JSON.parse(raw) || [];
+      } catch (e) {
+        console.error("Error loading members", e);
+        return [];
+      }
+    }
+
+    function saveMembers(members) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+    }
+
+    function renderMemberTable() {
+      const members = loadMembers();
+      const tbody = document.getElementById("memberTableBody");
+      tbody.innerHTML = "";
+
+      if (members.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 9;
+        td.textContent = "No members saved yet.";
+        td.style.textAlign = "center";
+        td.style.fontStyle = "italic";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      members.forEach((m, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${m.name || "N/A"}</td>
+          <td>${m.borrowerId || "N/A"}</td>
+          <td class="amount">${formatPHP(m.principal)}</td>
+          <td>${m.months}</td>
+          <td class="amount">${formatPHP(m.totalPayable)}</td>
+          <td>${m.loanDate ? formatDateDisplay(m.loanDate) : ""}</td>
+          <td>${m.updatedAt || ""}</td>
+          <td>
+            <button type="button" class="btn-secondary" data-action="view" data-index="${index}">View</button>
+            <button type="button" class="btn-danger" data-action="delete" data-index="${index}">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function fillFormFromMember(member) {
+      document.getElementById("borrowerName").value = member.name || "";
+      document.getElementById("borrowerContact").value = member.contact || "";
+      document.getElementById("borrowerId").value = member.borrowerId || "";
+      document.getElementById("borrowerAddress").value = member.address || "";
+      document.getElementById("notes").value = member.notes || "";
+      document.getElementById("principal").value = member.principal;
+      document.getElementById("monthsUnpaid").value = member.months;
+      document.getElementById("rate").value = member.rate;
+      document.getElementById("loanDate").value = member.loanDate || "";
+      computeBalance();
+    }
+
+    function computeBalance() {
+      const name = document.getElementById("borrowerName").value.trim() || "N/A";
+      const contact = document.getElementById("borrowerContact").value.trim() || "N/A";
+      const borrowerId = document.getElementById("borrowerId").value.trim() || "N/A";
+      const loanDate = document.getElementById("loanDate").value;
+
+      const principalInput = parseFloat(document.getElementById("principal").value);
+      const months = parseInt(document.getElementById("monthsUnpaid").value, 10);
+      const rateInput = parseFloat(document.getElementById("rate").value);
+
+      if (isNaN(principalInput) || principalInput <= 0 || isNaN(months) || months < 0 || isNaN(rateInput) || rateInput < 0) {
+        alert("Please enter valid principal, months, and rate.");
+        return null;
+      }
+
+      const monthlyRate = rateInput / 100;
+
+      let balance = principalInput;
+      let totalInterest = 0;
+      const rows = [];
+
+      for (let m = 1; m <= months; m++) {
+        const startingBalance = balance;
+        const interest = startingBalance * monthlyRate;
+        balance = startingBalance + interest;
+        totalInterest += interest;
+
+        rows.push({
+          month: m,
+          startingBalance,
+          interest,
+          endingBalance: balance
+        });
+      }
+
+      const resultSummary = document.getElementById("resultSummary");
+      resultSummary.style.display = "block";
+      resultSummary.innerHTML = `
+        <div class="result-row">
+          <span class="result-label">Borrower:</span>
+          <span>${name}</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Borrower / Loan ID:</span>
+          <span>${borrowerId}</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Contact:</span>
+          <span>${contact}</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Loan Date:</span>
+          <span>${loanDate ? formatDateDisplay(loanDate) : "N/A"}</span>
+        </div>
+        <hr />
+        <div class="result-row">
+          <span class="result-label">Original Principal:</span>
+          <span>${formatPHP(principalInput)}</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Months Unpaid:</span>
+          <span>${months} month(s)</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Monthly Interest Rate:</span>
+          <span>${rateInput}%</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Total Interest (tung-tung patong):</span>
+          <span>${formatPHP(totalInterest)}</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Total Payable as of Now:</span>
+          <span><strong>${formatPHP(balance)}</strong></span>
+        </div>
+      `;
+
+      const tbody = document.getElementById("resultTableBody");
+      tbody.innerHTML = "";
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.month}</td>
+          <td class="amount">${formatPHP(r.startingBalance)}</td>
+          <td class="amount">${formatPHP(r.interest)}</td>
+          <td class="amount">${formatPHP(r.endingBalance)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("resultTableWrapper").style.display = rows.length ? "block" : "none";
+      document.getElementById("saveMemberBtn").disabled = false;
+
+      return {
+        name,
+        contact,
+        borrowerId,
+        principal: principalInput,
+        months,
+        rate: rateInput,
+        totalInterest,
+        totalPayable: balance,
+        loanDate
+      };
+    }
+
+    function sendToSheet(record) {
+      if (!SHEET_WEB_APP_URL) return;
+
+      const params = new URLSearchParams();
+      params.append("name", record.name || "");
+      params.append("contact", record.contact || "");
+      params.append("borrowerId", record.borrowerId || "");
+      params.append("address", record.address || "");
+      params.append("notes", record.notes || "");
+      params.append("loanDate", record.loanDate || "");
+      params.append("principal", record.principal != null ? String(record.principal) : "");
+      params.append("months", record.months != null ? String(record.months) : "");
+      params.append("rate", record.rate != null ? String(record.rate) : "");
+      params.append("totalInterest", record.totalInterest != null ? String(record.totalInterest) : "");
+      params.append("totalPayable", record.totalPayable != null ? String(record.totalPayable) : "");
+
+      const url = SHEET_WEB_APP_URL + "?" + params.toString();
+
+      // Simple GET request; no need to read response
+      fetch(url, {
+        method: "GET",
+        mode: "no-cors"
+      }).then(() => {
+        console.log("Sent to Google Sheet via GET.");
+      }).catch(err => {
+        console.error("Error sending to Google Sheet:", err);
+        alert("Record saved locally, but there was an error sending to Google Sheet.");
+      });
+    }
+
+    document.getElementById("loanForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      computeBalance();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      document.getElementById("loanForm").reset();
+      document.getElementById("resultSummary").style.display = "none";
+      document.getElementById("resultTableWrapper").style.display = "none";
+      document.getElementById("resultTableBody").innerHTML = "";
+      document.getElementById("saveMemberBtn").disabled = true;
+    });
+
+    document.getElementById("saveMemberBtn").addEventListener("click", function () {
+      const computed = computeBalance();
+      if (!computed) return;
+
+      const address = document.getElementById("borrowerAddress").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+
+      const members = loadMembers();
+      const existingIndex = members.findIndex(
+        m => m.borrowerId && m.borrowerId === computed.borrowerId
+      );
+      const now = new Date();
+      const payload = {
+        ...computed,
+        address,
+        notes,
+        updatedAt: now.toLocaleString()
+      };
+
+      if (existingIndex >= 0) {
+        members[existingIndex] = payload;
+      } else {
+        members.push(payload);
+      }
+
+      saveMembers(members);
+      renderMemberTable();
+      sendToSheet(payload);
+
+      alert("Record saved (local + Google Sheet).");
+    });
+
+    document.getElementById("memberTableBody").addEventListener("click", function (e) {
+      const btn = e.target;
+      if (!(btn instanceof HTMLElement)) return;
+      const action = btn.getAttribute("data-action");
+      const indexStr = btn.getAttribute("data-index");
+      if (!action || indexStr === null) return;
+
+      const index = parseInt(indexStr, 10);
+      const members = loadMembers();
+
+      if (action === "view") {
+        const member = members[index];
+        if (member) {
+          fillFormFromMember(member);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      if (action === "delete") {
+        if (!confirm("Delete this member record?")) return;
+        members.splice(index, 1);
+        saveMembers(members);
+        renderMemberTable();
+      }
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", function () {
+      if (!confirm("This will remove ALL saved members on this device (not in Google Sheet). Continue?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderMemberTable();
+    });
+
+    renderMemberTable();
+  </script>
+</body>
+</html>
